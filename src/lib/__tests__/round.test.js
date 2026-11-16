@@ -20,6 +20,15 @@ describe('buildRound', () => {
     expect(late.score.speed).toBe(0);
   });
 
+  it('gives the full speed bonus during the 20s buffer, then decays linearly to 0', () => {
+    const start = 1e12;
+    const at = (s) => buildRound({ ...base, roundStartedAt: start, now: start + s * 1000 });
+    expect(at(20).score.speed).toBe(MAX_SPEED_BONUS);
+    expect(at(20).score.total).toBe(5000);
+    expect(at(70).score.speed).toBe(MAX_SPEED_BONUS / 2);
+    expect(at(120).score.speed).toBe(0);
+  });
+
   it('has no speed bonus or cap in relaxed mode', () => {
     const r = buildRound({ ...base, relaxed: true, roundStartedAt: 0, now: 600_000 });
     expect(r.seconds).toBe(600);
