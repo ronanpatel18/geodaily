@@ -30,6 +30,20 @@ function buildMarkerEl(m) {
   return { root, btn };
 }
 
+// Pin "drop" when a marker appears or moves. WAAPI (not a CSS class) so it can replay on the
+// same node; skipped for reduced-motion users.
+function dropIn(dot) {
+  if (!dot.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  dot.animate(
+    [
+      { transform: 'translateY(-18px) scale(.6)', opacity: 0 },
+      { transform: 'translateY(2px) scale(1.1)', opacity: 1, offset: 0.7 },
+      { transform: 'translateY(0) scale(1)', opacity: 1 },
+    ],
+    { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' },
+  );
+}
+
 function updateMarkerEl(btn, m) {
   btn._m = m;
   btn.className = markerClass(m);
@@ -179,13 +193,17 @@ export default function WorldMap({
     live.forEach((entry, id) => { if (!ids.has(id)) { entry.marker.remove(); live.delete(id); } });
     markers.forEach((m) => {
       let entry = live.get(m.id);
-      if (!entry) {
+      const isNew = !entry;
+      if (isNew) {
         const { root, btn } = buildMarkerEl(m);
         entry = { btn, marker: new Marker({ element: root, anchor: 'center' }).setLngLat([m.lng, m.lat]).addTo(map) };
         live.set(m.id, entry);
       }
+      const prev = entry.marker.getLngLat();
+      const moved = prev.lng !== m.lng || prev.lat !== m.lat;
       entry.marker.setLngLat([m.lng, m.lat]);
       updateMarkerEl(entry.btn, m);
+      if (isNew || moved) dropIn(entry.btn.children[0]);
     });
   }, [markers]);
 

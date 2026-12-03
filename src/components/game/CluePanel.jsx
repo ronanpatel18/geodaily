@@ -29,7 +29,7 @@ export default function CluePanel({ location, used, onReveal }) {
                 <strong><span className="clue__icon"><Icon name={clue.id === 'region' ? 'globe' : clue.id === 'language' ? 'layers' : 'pin'} /></span> {clue.label}</strong>
                 <span>⌄</span>
               </div>
-              <div className={open ? 'clue__value' : 'muted small'}>
+              <div key={open ? 'open' : 'closed'} className={open ? 'clue__value' : 'muted small'}>
                 {open ? `Revealed: ${reveal[clue.id](location)}` : 'Click to reveal'}
               </div>
               <span className="pill">−{clue.penalty} pts{open ? ' · applied' : ''}</span>

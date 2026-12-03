@@ -366,11 +366,10 @@ button { min-height: 44px; }
 .round-slot-question { color: #bcc8df; font: 500 20px var(--font-display); }
 .round-slots-caption { display: block; margin-top: 10px; font: 7px var(--font-display); letter-spacing: .14em; color: #9197a2; }
 /* Globe preview: a square stage so the rings and the sphere share one centre and never spill out. */
-.daily-globe { position: relative; min-width: 0; width: min(100%,300px); justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .globe-stage { position: relative; width: 100%; aspect-ratio: 1; }
 .globe-orbit { position: absolute; inset: 0; border: 1px solid #536b9c38; border-radius: 50%; pointer-events: none; }
 .globe-orbit::after { content: ''; position: absolute; inset: 7%; border-radius: 50%; border: 1px dashed #536b9c2d; }
-.map-preview { position: absolute; inset: 9%; height: auto; margin: 0; border: 0; border-radius: 50%; background: transparent; z-index: 1; overflow: hidden; }
+.map-preview { position: absolute; inset: 7%; height: auto; margin: 0; border: 0; border-radius: 50%; background: transparent; z-index: 1; overflow: hidden; }
 .worldmap--preview { height: 100%; background: transparent; min-height: 0; border-radius: 0; }
 .globe-attrib { margin: 0; font-size: 9px; line-height: 1.4; text-align: center; color: var(--muted); opacity: .7; }
 .globe-attrib a { color: inherit; text-decoration: none; }
@@ -508,7 +507,6 @@ button { min-height: 44px; }
   .lobby-intro-copy { animation: lobby-reveal var(--motion-enter) var(--ease) 160ms both; }
   .daily-card { animation: lobby-reveal var(--motion-enter) var(--ease) 200ms both; }
   .practice-card { animation: lobby-reveal var(--motion-enter) var(--ease) 240ms both; }
-  .daily-globe { animation: globe-reveal var(--motion-enter) var(--ease) 280ms both; }
   .radar-sweep { animation: radar-acquire var(--motion-enter) var(--ease) 320ms both; }
   .round-slots > span { animation: lobby-reveal var(--motion-enter) var(--ease) both; }
   .round-slots > span:nth-child(1) { animation-delay: 240ms; }
@@ -549,7 +547,6 @@ button { min-height: 44px; }
   .round-slots { grid-column: 2; grid-row: 2; gap: 6px; align-self: end; }
   .round-slots > span { width: 32px; height: 48px; }
   .round-slots-caption { grid-column: 2; grid-row: 3; font-size: 6px; }
-  .daily-globe { margin: 12px auto 0; width: min(100%,300px); }
   .daily-mission-meta { gap: 12px; }
   .daily-mission-meta > span { font-size: 9px; }
   .daily-bottom .btn { min-width: 0; font-size: 12px; }
@@ -589,7 +586,6 @@ button { min-height: 44px; }
   .round-slots { gap: 6px; }
   .round-slot-question { font-size: 16px; }
   .round-slots-caption { margin-top: 8px; }
-  .daily-globe { margin: 0; width: min(100%,260px); }
   .globe-label { font-size: 6px; letter-spacing: .04em; }
   .daily-mission-meta { gap: 20px; }
   .daily-mission-meta > span { font-size: 10px; }
@@ -635,7 +631,6 @@ button { min-height: 44px; }
   .round-slots > span { width: 44px; height: 56px; }
   .round-slots { gap: 8px; }
   .round-slot-question { font-size: 20px; }
-  .daily-globe { width: min(100%,280px); margin: 0 auto; }
   .daily-mission-meta { gap: 10px 16px; }
   .daily-mission-meta > span { font-size: 9px; }
   .daily-mission-meta .od-icon { --od-icon-size: 12px; }
@@ -793,7 +788,6 @@ button:focus-visible,a:focus-visible,select:focus-visible { outline-color: var(-
   .lobby-intro { animation: soft-rise 280ms var(--ease) 60ms both; }
   .daily-card { animation: soft-rise 280ms var(--ease) 100ms both; }
   .practice-card { animation: soft-rise 280ms var(--ease) 140ms both; }
-  .daily-globe { animation: soft-appear 280ms var(--ease) 160ms both; }
   .quick-stats { animation: soft-rise 280ms var(--ease) 180ms both; }
   .round-slots > span { animation: soft-appear 200ms var(--ease) 160ms both; }
   .radar-sweep { animation: radar-acquire 280ms var(--ease) 180ms both; }
@@ -809,7 +803,6 @@ button:focus-visible,a:focus-visible,select:focus-visible { outline-color: var(-
   .daily-copy { display: block; }
   .daily-copy h2 { margin: 0 0 16px; }
   .daily-copy > p { margin-bottom: 20px; }
-  .daily-globe { margin-top: 24px; }
 }
 @media (max-width:767px) {
   .app-header { padding: 24px 24px 0; gap: 16px; min-height: 0; }
@@ -818,7 +811,6 @@ button:focus-visible,a:focus-visible,select:focus-visible { outline-color: var(-
   .lobby { padding-top: 32px; }
   .daily-card,.practice-card { padding: 24px; }
   .daily-copy h2 { font-size: 32px; }
-  .daily-globe { margin-top: 0; }
   .practice-card { grid-template-columns: minmax(0,1fr) 176px; align-items: center; }
   .practice-copy { grid-column: 1; grid-row: 1; }
   .practice-copy h2 { font-size: 28px; }
@@ -840,3 +832,111 @@ button:focus-visible,a:focus-visible,select:focus-visible { outline-color: var(-
 
 .game-back-btn { flex: none; white-space: nowrap; gap: 8px; font-size: 12px; padding: 10px 16px; }
 .game-back-btn .od-icon { --od-icon-size: 16px; }
+
+/* ---------- Motion pass: ambient + feedback animations (all disabled under reduced motion) ---------- */
+.globe-satellite { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 2; }
+.globe-satellite::after { content: ''; position: absolute; top: -3px; left: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--meta); box-shadow: 0 0 0 3px rgba(169,199,255,.15), 0 0 12px rgba(169,199,255,.7); }
+.marker__dot { position: relative; }
+.marker--actual .marker__dot::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--meta); opacity: 0; pointer-events: none; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes radar-spin { from { transform: rotate(40deg); } to { transform: rotate(400deg); } }
+@keyframes blip { 0%,70%,100% { box-shadow: 0 0 0 0 rgba(169,199,255,0); opacity: .55; } 80% { box-shadow: 0 0 0 6px rgba(169,199,255,.25); opacity: 1; } }
+@keyframes ring-pulse { from { transform: scale(1); opacity: .8; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes dot-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(169,199,255,.5); } 50% { box-shadow: 0 0 0 4px rgba(169,199,255,0); } }
+@keyframes timer-alert { 0%,100% { box-shadow: 0 0 0 0 rgba(232,149,88,.45); } 50% { box-shadow: 0 0 0 6px rgba(232,149,88,0); } }
+@keyframes hint-bob { 0%,100% { transform: translate(-50%,0); } 50% { transform: translate(-50%,-4px); } }
+@keyframes reveal-in { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fill-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes q-glow { 0%,85%,100% { color: var(--fg-2); text-shadow: none; } 92% { color: var(--fg); text-shadow: 0 0 10px rgba(169,199,255,.8); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Home */
+  .globe-satellite { animation: spin 18s linear infinite; }
+  .radar-sweep { animation: radar-acquire 280ms var(--ease) 180ms both, radar-spin 4s linear 460ms infinite; }
+  .radar-blip { animation: blip 4s ease-out infinite; }
+  .radar-blip--a { animation-delay: .6s; }
+  .radar-blip--b { animation-delay: 2.4s; }
+  .radar-blip--c { animation-delay: 1.5s; }
+  .round-slot-question { animation: q-glow 5s ease-in-out infinite; }
+  .round-slots > span:nth-child(2) .round-slot-question { animation-delay: .25s; }
+  .round-slots > span:nth-child(3) .round-slot-question { animation-delay: .5s; }
+  .round-slots > span:nth-child(4) .round-slot-question { animation-delay: .75s; }
+  .round-slots > span:nth-child(5) .round-slot-question { animation-delay: 1s; }
+  .quick-stat { animation: soft-rise 280ms var(--ease) both; }
+  .quick-stat:nth-of-type(1) { animation-delay: 220ms; }
+  .quick-stat:nth-of-type(2) { animation-delay: 260ms; }
+  .quick-stat:nth-of-type(3) { animation-delay: 300ms; }
+  .card.daily-card,.card.practice-card { transition: border-color var(--motion) var(--ease), box-shadow var(--motion) var(--ease); }
+
+  /* Game */
+  .dot.is-current { animation: dot-pulse 1.6s ease-in-out infinite; }
+  .dot { transition: background var(--motion) var(--ease); }
+  .timer.is-low { animation: timer-alert 1s ease-in-out infinite; }
+  .guess__hint { animation: hint-bob 2.4s ease-in-out infinite; }
+  .clue { transition: background var(--motion) var(--ease), border-color var(--motion) var(--ease), transform var(--motion) var(--ease); }
+  .clue__value { animation: reveal-in 320ms var(--ease) both; }
+  .clue:active { transform: scale(.98); }
+  .marker--actual .marker__dot::after { animation: ring-pulse 1.8s ease-out 400ms infinite; }
+
+  /* Round result modal */
+  .modal-backdrop { animation: fade-in 200ms ease-out both; }
+  .modal .breakdown > div { animation: soft-rise 260ms var(--ease) both; }
+  .modal .breakdown > div:nth-child(1) { animation-delay: 120ms; }
+  .modal .breakdown > div:nth-child(2) { animation-delay: 180ms; }
+  .modal .breakdown > div:nth-child(3) { animation-delay: 240ms; }
+  .modal .breakdown > div:nth-child(4) { animation-delay: 300ms; }
+
+  /* Summary + stats */
+  .stat-tile { animation: soft-rise 300ms var(--ease) backwards; }
+  .stat-tile:nth-child(2) { animation-delay: 60ms; }
+  .stat-tile:nth-child(3) { animation-delay: 120ms; }
+  .stat-tile:nth-child(4) { animation-delay: 180ms; }
+  .progress__bar { transform-origin: left; animation: fill-x 1200ms var(--ease) 100ms both; }
+  .table tbody tr { animation: soft-rise 260ms var(--ease) both; transition: background var(--motion) var(--ease); }
+  .table tbody tr:nth-child(2) { animation-delay: 50ms; }
+  .table tbody tr:nth-child(3) { animation-delay: 100ms; }
+  .table tbody tr:nth-child(4) { animation-delay: 150ms; }
+  .table tbody tr:nth-child(5) { animation-delay: 200ms; }
+  .table tbody tr:nth-child(n+6) { animation-delay: 250ms; }
+  .table .sq { animation: pop 300ms var(--ease) 300ms both; }
+  .grade-strip .sq:nth-child(2) { animation-delay: 340ms; }
+  .grade-strip .sq:nth-child(3) { animation-delay: 380ms; }
+  .grade-strip .sq:nth-child(4) { animation-delay: 420ms; }
+  .grade-strip .sq:nth-child(5) { animation-delay: 460ms; }
+  .bars__col:nth-child(2) .bars__bar { animation-delay: 60ms; }
+  .bars__col:nth-child(3) .bars__bar { animation-delay: 120ms; }
+  .bars__col:nth-child(4) .bars__bar { animation-delay: 180ms; }
+  .bars__col:nth-child(5) .bars__bar { animation-delay: 240ms; }
+  .legend .sq { animation: pop 300ms var(--ease) 200ms both; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .card.daily-card:hover,.card.practice-card:hover { border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--border-soft), 0 24px 72px rgba(24,86,255,.16); }
+  .round-slots > span { transition: transform var(--motion) var(--ease), border-color var(--motion) var(--ease); }
+  .round-slots > span:hover { transform: translateY(-3px); border-color: var(--meta); }
+  .clue:hover:not(.is-open) { transform: translateY(-2px); }
+  .stat-tile { transition: transform var(--motion) var(--ease), border-color var(--motion) var(--ease); }
+  .stat-tile:hover { transform: translateY(-2px); border-color: var(--glass-edge); }
+}
+
+/* ---------- Home: big spinning globe behind all the cards ---------- */
+.screen--home { overflow-x: clip; }
+.lobby-stage { position: relative; display: flex; flex-direction: column; gap: inherit; isolation: isolate; }
+.lobby-stage > :not(.lobby-globe) { position: relative; z-index: 1; }
+.lobby-globe { position: absolute; z-index: 0; left: 50%; top: 50%; width: min(880px,92vw); translate: -50% -50%; pointer-events: none; opacity: .85; }
+.lobby-globe .map-preview { box-shadow: 0 0 120px 10px rgba(24,86,255,.22); }
+.lobby-globe .globe-orbit { border-color: rgba(190,210,255,.14); }
+.lobby-globe .globe-orbit::after { border-color: rgba(190,210,255,.1); }
+.lobby-globe .globe-satellite::after { width: 8px; height: 8px; top: -4px; left: calc(50% - 4px); }
+/* Lighter glass on the home cards so the globe reads through them. */
+.lobby-stage > * > .card,.lobby-stage > .card { background: rgba(22,30,50,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.daily-main { grid-template-columns: 1fr; }
+.globe-attrib { position: relative; z-index: 1; margin-top: -8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-globe { animation: soft-appear 600ms var(--ease) 200ms both; }
+}
+@media (max-width: 767px) {
+  .lobby-globe { top: 30%; width: min(620px,130vw); }
+}

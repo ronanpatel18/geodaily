@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import WorldMap from '../common/WorldMap';
+import CountUp from '../common/CountUp';
 import { formatDistance, formatClock, formatNumber } from '../../lib/format';
 import { CLUES } from '../../lib/scoring';
 
@@ -36,7 +37,7 @@ export default function RoundResultModal({ round, roundIndex, isLast, units, onN
           <div><dt>Distance score</dt><dd>{signed(score.distance)}</dd></div>
           <div><dt>Speed bonus {seconds != null && score.speed > 0 ? `(answered in ${formatClock(seconds)})` : ''}</dt><dd>{signed(score.speed)}</dd></div>
           <div><dt>Clue penalties{clueNames ? ` (${clueNames})` : ''}</dt><dd>{signed(-score.penalty)}</dd></div>
-          <div className="breakdown__total"><dt>Round score</dt><dd>{formatNumber(score.total)} pts</dd></div>
+          <div className="breakdown__total"><dt>Round score</dt><dd><CountUp value={score.total} delay={250} /> pts</dd></div>
         </dl>
         <button type="button" className="btn btn--primary btn--block" onClick={onNext} autoFocus>
           {isLast ? 'See Daily Summary' : `Next Location (${roundIndex + 2}/5)`}

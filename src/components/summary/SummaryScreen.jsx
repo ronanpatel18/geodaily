@@ -3,6 +3,7 @@ import AppHeader from '../common/AppHeader';
 import ResultsMap from './ResultsMap';
 import BreakdownTable from './BreakdownTable';
 import SharePanel from './SharePanel';
+import CountUp from '../common/CountUp';
 import { useApp } from '../../context/AppContext';
 import { computeStreaks } from '../../lib/stats';
 import { cluePenalty, MAX_GAME_POINTS } from '../../lib/scoring';
@@ -41,7 +42,7 @@ export default function SummaryScreen({ result, onNavigate, onPractice }) {
         <div className="stat-tiles">
           <div className="card stat-tile stat-tile--score">
             <span className="eyebrow">Final score</span>
-            <div><span className="stat-tile__big">{formatNumber(score)}</span> <span className="muted">/ {formatNumber(MAX_GAME_POINTS)} pts</span></div>
+            <div><span className="stat-tile__big"><CountUp value={score} duration={1200} /></span> <span className="muted">/ {formatNumber(MAX_GAME_POINTS)} pts</span></div>
             <div className="progress"><div className="progress__bar" style={{ width: `${(score / MAX_GAME_POINTS) * 100}%` }} /></div>
           </div>
           <div className="card stat-tile">
