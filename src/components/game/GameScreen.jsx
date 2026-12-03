@@ -6,7 +6,7 @@ import GuessMap from './GuessMap';
 import RoundResultModal from './RoundResultModal';
 import { useApp } from '../../context/AppContext';
 
-export default function GameScreen({ mode, relaxed, locations, initial, onProgress, onFinish, onQuit }) {
+export default function GameScreen({ mode, relaxed, locations, initial, onProgress, onFinish, onQuit, saving }) {
   const { settings } = useApp();
   const game = useGame({ locations, relaxed, initial, onProgress });
   const { phase, lastRound, isLastRound } = game;
@@ -37,6 +37,7 @@ export default function GameScreen({ mode, relaxed, locations, initial, onProgre
           roundIndex={game.roundIndex}
           isLast={isLastRound}
           units={settings.units}
+          saving={saving}
           onNext={handleNext}
         />
       )}

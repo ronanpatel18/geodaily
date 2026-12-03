@@ -1,5 +1,5 @@
-import { haversineKm } from './geo';
-import { ROUND_SECONDS, gradeForDistance, scoreRound } from './scoring';
+import { haversineKm } from './geo.js';
+import { ROUND_SECONDS, gradeForDistance, scoreRound } from './scoring.js';
 
 /** Distance recorded for a round with no pin (time ran out). */
 export const NO_GUESS_KM = 20000;
@@ -30,6 +30,7 @@ export function buildRound({ location, guess, cluesUsed, roundStartedAt, relaxed
   });
   return {
     location, guess, hasGuess, distanceKm, score, cluesUsed,
+    elapsedMs: Math.round(counted * 1000),
     seconds: Math.round(counted),
     grade: gradeForDistance(distanceKm),
   };

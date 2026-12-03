@@ -59,6 +59,14 @@
 :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
 /* /OD-LAYOUT-PRIMITIVES v1 */
 
+.container.account-panel { max-width: min(30rem, calc(100% - 2rem)); margin: 2rem auto; overflow-wrap: anywhere; }
+.save-notice { position: fixed; inset: 0 0 auto; z-index: 10000; background: var(--bg); padding: 1rem; text-align: center; }
+.account-panel form, .account-panel label { display: grid; gap: .5rem; }
+.account-panel form { gap: 1rem; margin-block: 1rem; }
+.account-panel input { width: 100%; padding: .75rem; border-radius: .5rem; color: var(--fg); background: var(--surface); border: 1px solid var(--border-soft); font: inherit; }
+.account-panel .link-btn { margin: .5rem 1rem .5rem 0; }
+.recovery-code { display: block; padding: 1rem 0; user-select: all; }
+@media (max-width: 680px) { .app-header { flex-wrap: wrap; } .header-nav { flex-wrap: wrap; } }
 :root {
   --bg: #f4f5f7;
   --surface: #ffffff;

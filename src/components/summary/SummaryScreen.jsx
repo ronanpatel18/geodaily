@@ -5,6 +5,7 @@ import BreakdownTable from './BreakdownTable';
 import SharePanel from './SharePanel';
 import CountUp from '../common/CountUp';
 import { useApp } from '../../context/AppContext';
+import { useAccount } from '../../context/AccountContext';
 import { computeStreaks } from '../../lib/stats';
 import { cluePenalty, MAX_GAME_POINTS } from '../../lib/scoring';
 import { formatClock, formatDuration, formatNumber, mediumDate } from '../../lib/format';
@@ -12,6 +13,7 @@ import { buildShareText } from '../../lib/share';
 
 export default function SummaryScreen({ result, onNavigate, onPractice }) {
   const { stats, settings } = useApp();
+  const { user } = useAccount();
   const [highlighted, setHighlighted] = useState(null);
   const { rounds, mode, dateKey: key, dailyNo } = result;
   const isDaily = mode === 'daily';
@@ -22,7 +24,7 @@ export default function SummaryScreen({ result, onNavigate, onPractice }) {
   const penalty = rounds.reduce((s, r) => s + cluePenalty(r.cluesUsed), 0);
   const streak = computeStreaks(stats.games).current;
   const better = stats.games.filter((g) => g.score > score).length;
-  const topPct = Math.max(1, Math.round(((better + 1) / Math.max(1, stats.games.length)) * 100));
+  const topPct = Math.min(100, Math.max(1, Math.round(((better + 1) / Math.max(1, stats.games.length)) * 100)));
   const grades = rounds.map((r) => r.grade);
 
   return (
@@ -36,7 +38,7 @@ export default function SummaryScreen({ result, onNavigate, onPractice }) {
               {isDaily ? `Daily #${dailyNo}` : 'Practice'} · {(result.relaxed ?? settings.relaxed) ? 'Relaxed' : 'Timed'} mode · {rounds.length} of 5 locations
             </p>
           </div>
-          {isDaily && <span className="pill">Streak extended → {streak} days</span>}
+          {isDaily && <span className="pill">{user ? 'Saved to daily history' : `Streak extended → ${streak} days`}</span>}
         </div>
 
         <div className="stat-tiles">
@@ -57,7 +59,7 @@ export default function SummaryScreen({ result, onNavigate, onPractice }) {
           </div>
           <div className="card stat-tile">
             <span className="muted small">Daily Rank</span>
-            <strong className="stat-tile__value">Top {topPct}%</strong>
+            <strong className="stat-tile__value">{stats.games.length ? `Top ${topPct}%` : '—'}</strong>
             <span className="muted small">Local estimate</span>
           </div>
         </div>

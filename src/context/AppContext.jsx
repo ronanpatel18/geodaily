@@ -15,9 +15,9 @@ function loadSettings() {
   return { relaxed: false, units: 'km', theme: 'dark' };
 }
 
-export function AppProvider({ children }) {
+export function AppProvider({ children, owner }) {
   const [settings, setSettings] = useState(loadSettings);
-  const [stats, setStats] = useState(loadStats);
+  const [stats, setStats] = useState(() => loadStats(owner));
   const [prefersLight, setPrefersLight] = useState(() => window.matchMedia(LIGHT_QUERY).matches);
   const theme = resolveTheme(settings.theme, prefersLight);
 
@@ -33,10 +33,10 @@ export function AppProvider({ children }) {
   useEffect(() => {
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* ignore */ }
   }, [settings]);
-  useEffect(() => saveStats(stats), [stats]);
+  useEffect(() => saveStats(stats, owner), [stats, owner]);
 
   const updateSetting = useCallback((patch) => setSettings((s) => ({ ...s, ...patch })), []);
-  const addGame = useCallback((game) => setStats((s) => ({ ...s, games: [...s.games, game] })), []);
+  const addGame = useCallback((game) => setStats((s) => ({ ...s, games: [...s.games.filter(g => game.mode !== 'daily' || g.mode !== 'daily' || g.date !== game.date), game] })), []);
   const reset = useCallback(() => setStats(resetStats()), []);
 
   const value = useMemo(

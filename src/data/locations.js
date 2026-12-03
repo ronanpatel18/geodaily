@@ -1,5 +1,5 @@
-import resolved from './locations.json';
-import { CANDIDATES } from './candidates';
+import resolved from './locations.json' with { type: 'json' };
+import { CANDIDATES } from './candidates.js';
 
 /**
  * The playable pool. locations.json is written by the resolver (tools/resolve-locations.html)

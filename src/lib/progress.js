@@ -7,24 +7,32 @@ import { dateKey } from './format';
  */
 const KEY = 'geodaily.progress.v1';
 
-export function loadProgress(today = dateKey()) {
+export function loadProgress(today = dateKey(), owner) {
   try {
-    const p = JSON.parse(localStorage.getItem(KEY));
-    if (p?.version === 1 && p.mode === 'daily' && p.date === today && Array.isArray(p.locations) && p.game) return p;
+    const p = JSON.parse(localStorage.getItem(owner ? KEY + '.' + owner : KEY));
+    if (p?.version !== 1 || p.mode !== 'daily' || !Array.isArray(p.locations) || !Array.isArray(p.game?.rounds)) return null;
+    if (!Number.isInteger(p.game.roundIndex) || !p.locations[p.game.roundIndex]) return null;
+    if (owner && !p.attempt) return null;
+    if (p.date === today || (owner && p.game.rounds.length === 5)) return p;
   } catch {
     /* unreadable: treat as no progress */
   }
   return null;
 }
 
-export function saveProgress(progress) {
+export function saveProgress(progress, owner) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ version: 1, ...progress }));
+    localStorage.setItem(owner ? KEY + '.' + owner : KEY, JSON.stringify({ version: 1, ...progress }));
   } catch {
     /* storage unavailable: progress lives only in memory */
   }
 }
 
-export function clearProgress() {
-  try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+export function clearProgress(owner, attempt) {
+  const key = owner ? KEY + '.' + owner : KEY;
+  try {
+    // A delayed completion in another tab can arrive after the next daily starts.
+    if (attempt && JSON.parse(localStorage.getItem(key))?.attempt !== attempt) return;
+    localStorage.removeItem(key);
+  } catch { /* ignore */ }
 }
