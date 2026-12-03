@@ -7,7 +7,7 @@ export function haversineKm(a, b) {
   const h =
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R_KM * Math.asin(Math.sqrt(h));
+  return 2 * R_KM * Math.asin(Math.sqrt(Math.min(1, h)));
 }
 
 // Equirectangular projection onto a 360 x 180 viewBox.

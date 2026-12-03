@@ -6,7 +6,7 @@ import { CLUES } from '../../lib/scoring';
 
 const signed = (n) => `${n < 0 ? '−' : '+'}${formatNumber(Math.abs(n))}`;
 
-export default function RoundResultModal({ round, roundIndex, isLast, units, onNext }) {
+export default function RoundResultModal({ round, roundIndex, isLast, units, onNext, saving }) {
   const { location, guess, hasGuess, distanceKm, score, seconds, cluesUsed } = round;
   const clueNames = CLUES.filter((c) => cluesUsed.includes(c.id)).map((c) => c.label.split(' ')[0]).join(', ');
   const markers = useMemo(() => {
@@ -39,8 +39,8 @@ export default function RoundResultModal({ round, roundIndex, isLast, units, onN
           <div><dt>Clue penalties{clueNames ? ` (${clueNames})` : ''}</dt><dd>{signed(-score.penalty)}</dd></div>
           <div className="breakdown__total"><dt>Round score</dt><dd><CountUp value={score.total} delay={250} /> pts</dd></div>
         </dl>
-        <button type="button" className="btn btn--primary btn--block" onClick={onNext} autoFocus>
-          {isLast ? 'See Daily Summary' : `Next Location (${roundIndex + 2}/5)`}
+        <button type="button" className="btn btn--primary btn--block" onClick={onNext} disabled={saving} autoFocus>
+          {saving ? 'Saving daily score…' : isLast ? 'See Daily Summary' : `Next Location (${roundIndex + 2}/5)`}
         </button>
         <p className="muted small">On round 5/5 this button reads “See Daily Summary”.</p>
       </div>

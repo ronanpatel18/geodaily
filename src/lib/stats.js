@@ -12,9 +12,9 @@ export function migrateStats(stored, today = dateKey()) {
   return { since, games };
 }
 
-export function loadStats() {
+export function loadStats(owner) {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(owner ? KEY + '.' + owner : KEY);
     if (raw) return migrateStats(JSON.parse(raw));
   } catch {
     /* corrupt or unavailable storage: start fresh */
@@ -22,9 +22,9 @@ export function loadStats() {
   return resetStats();
 }
 
-export function saveStats(stats) {
+export function saveStats(stats, owner) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(stats));
+    localStorage.setItem(owner ? KEY + '.' + owner : KEY, JSON.stringify(stats));
   } catch {
     /* storage unavailable; stats live in memory for this session */
   }

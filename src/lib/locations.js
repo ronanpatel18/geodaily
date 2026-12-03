@@ -1,8 +1,8 @@
-import { LOCATIONS } from '../data/locations';
-import schedule from '../data/schedule.json';
-import { shuffled } from './seed';
-import { pickDay } from './schedule';
-import { ROUNDS_PER_GAME } from './scoring';
+import { LOCATIONS } from '../data/locations.js';
+import schedule from '../data/schedule.json' with { type: 'json' };
+import { shuffled } from './seed.js';
+import { pickDay } from './schedule.js';
+import { ROUNDS_PER_GAME } from './scoring.js';
 
 const byId = new Map(LOCATIONS.map((l) => [l.id, l]));
 

@@ -3,10 +3,10 @@ import Icon from '../common/Icon';
 import { mediumDate, timeUntilMidnight, formatNumber } from '../../lib/format';
 import { MAX_GAME_POINTS } from '../../lib/scoring';
 
-export default function DailyCard({ todayKey, dailyNo, completed, resumeRound, relaxed, onStart, onViewSummary }) {
+export default function DailyCard({ todayKey, dailyNo, completed, resumeRound, relaxed, onStart, onViewSummary, pendingDate }) {
   const [countdown, setCountdown] = useState(timeUntilMidnight);
   useEffect(() => { const timer = setInterval(() => setCountdown(timeUntilMidnight()), 1000); return () => clearInterval(timer); }, []);
-  const label = completed ? 'View results' : resumeRound ? `Resume (${resumeRound}/5)` : 'Start challenge';
+  const label = pendingDate ? 'Finish saving score' : completed ? 'View results' : resumeRound ? `Resume (${resumeRound}/5)` : 'Start challenge';
   return (
     <section className="card daily-card">
       <div className="daily-topline"><span className="eyebrow">{mediumDate(todayKey)}</span><span className="daily-edition"><strong>#{String(dailyNo).padStart(3,'0')}</strong></span></div>

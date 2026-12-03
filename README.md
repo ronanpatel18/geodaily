@@ -30,7 +30,7 @@ GeoDaily is for casual players who want a short, fun break that also teaches som
 
 ### Stats
 - Tracks **streaks**, **average distance**, and **best scores** over time.
-- Everything is saved in the browser. No account needed.
+- Guests can play and keep local stats. Signed-in players also have private, cross-device daily score history.
 
 ## Tech stack
 
@@ -88,6 +88,14 @@ them to the nearest panorama at game start.
 - `geodaily.settings.v1`: relaxed mode and units.
 - `geodaily.progress.v1`: today's daily in progress. Reloading or leaving resumes it, and the round
   timer keeps running in real time, so a daily can't be restarted or paused.
+
+### Accounts and recovery
+
+Use **Log in → Create account** to register a username and password. Save the recovery code shown immediately after registration. It appears once and can reset the password once through **Reset password**. A successful reset signs out existing sessions. Keep your username with the code.
+
+Open **Daily history** to see completed account dailies from any device. The first completion for each account and game date is final. Guest games stay in the guest profile. The Stats screen, practice games, and unfinished rounds use browser storage. On a shared computer, log out before the next player starts.
+
+For local PostgreSQL setup, migrations, and Vercel deployment, see [DEPLOY.md](DEPLOY.md).
 
 ### Landing page
 
