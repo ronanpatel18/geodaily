@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import IconButton from './IconButton';
 import Toggle from './Toggle';
 import Icon from './Icon';
+import ThemeSelect from './ThemeSelect';
 
 export default function SettingsDropdown() {
   const { settings, updateSetting } = useApp();
@@ -24,6 +25,13 @@ export default function SettingsDropdown() {
       {open && (
         <div className="dropdown__panel card">
           <h4>Settings</h4>
+          <div className="setting-row">
+            <div>
+              <div className="setting-row__title">Theme</div>
+              <div className="muted small">Dark, light or system</div>
+            </div>
+            <ThemeSelect />
+          </div>
           <div className="setting-row">
             <div>
               <div className="setting-row__title">Relaxed Mode</div>

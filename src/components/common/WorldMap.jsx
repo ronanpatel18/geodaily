@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LngLatBounds, Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { useApp } from '../../context/AppContext';
 
 // MapLibre v6 looks for its worker next to its own module URL, which doesn't exist once
 // Vite bundles it. Point it at the emitted worker file instead.
@@ -53,6 +54,25 @@ function updateMarkerEl(btn, m) {
   btn.children[1].style.display = m.label ? '' : 'none';
 }
 
+// Theme the existing vector map without changing geographic data. Safe to rerun on a live map.
+function applyMapTheme(map, labels) {
+  const tokens = getComputedStyle(document.documentElement);
+  const mapColor = (name) => tokens.getPropertyValue(name).trim();
+  for (const layer of map.getStyle().layers || []) {
+    const id = layer.id.toLowerCase();
+    if (layer.id === LINES_SRC) map.setPaintProperty(layer.id, 'line-color', mapColor('--accent'));
+    else if (layer.type === 'background') map.setPaintProperty(layer.id, 'background-color', mapColor('--map-bg'));
+    else if (layer.type === 'fill' && !id.includes('building')) {
+      map.setPaintProperty(layer.id, 'fill-color', id.includes('water') ? mapColor('--map-water') : id.includes('park') || id.includes('landcover') ? mapColor('--map-park') : mapColor('--map-land'));
+    } else if (layer.type === 'line') map.setPaintProperty(layer.id, 'line-color', id.includes('boundary') ? mapColor('--map-boundary') : mapColor('--map-road'));
+    else if (layer.type === 'symbol' && !labels) map.setLayoutProperty(layer.id, 'visibility', 'none');
+    else if (layer.type === 'symbol' && layer.layout?.['text-field']) {
+      map.setPaintProperty(layer.id, 'text-color', mapColor('--map-text'));
+      map.setPaintProperty(layer.id, 'text-halo-color', mapColor('--map-halo'));
+    }
+  }
+}
+
 /**
  * Interactive 3D globe (MapLibre GL, globe projection).
  *   markers: { id, lat, lng, kind: 'pin'|'guess'|'actual', label?, num?, active?, dim?, onClick?, onHover? }
@@ -75,6 +95,7 @@ export default function WorldMap({
   const onPickRef = useRef(onPick);
   const [ready, setReady] = useState(false);
   onPickRef.current = onPick;
+  const { theme } = useApp();
 
   // Create / destroy the map once.
   useEffect(() => {
@@ -102,35 +123,18 @@ export default function WorldMap({
     }
     map.on('style.load', () => {
       map.setProjection({ type: 'globe' });
-      const tokens = getComputedStyle(document.documentElement);
-      const mapColor = (name) => tokens.getPropertyValue(name).trim();
-      // Theme the existing vector map without changing geographic data.
-      for (const layer of map.getStyle().layers || []) {
-        const id = layer.id.toLowerCase();
-        if (layer.type === 'background') map.setPaintProperty(layer.id, 'background-color', mapColor('--map-bg'));
-        if (layer.type === 'fill' && !id.includes('building')) {
-          map.setPaintProperty(layer.id, 'fill-color', id.includes('water') ? mapColor('--map-water') : id.includes('park') || id.includes('landcover') ? mapColor('--map-park') : mapColor('--map-land'));
-        }
-        if (layer.type === 'line') map.setPaintProperty(layer.id, 'line-color', id.includes('boundary') ? mapColor('--map-boundary') : mapColor('--map-road'));
-        if (layer.type === 'symbol' && !labels) {
-          map.setLayoutProperty(layer.id, 'visibility', 'none');
-        } else if (layer.type === 'symbol' && layer.layout?.['text-field']) {
-          map.setPaintProperty(layer.id, 'text-color', mapColor('--map-text'));
-          map.setPaintProperty(layer.id, 'text-halo-color', mapColor('--map-halo'));
-        }
-      }
       map.addSource(LINES_SRC, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       map.addLayer({
         id: LINES_SRC,
         type: 'line',
         source: LINES_SRC,
         paint: {
-          'line-color': mapColor('--accent'),
           'line-width': 2,
           'line-dasharray': [2, 2],
           'line-opacity': ['case', ['==', ['get', 'active'], false], 0.2, 1],
         },
       });
+      applyMapTheme(map, labels);
       setReady(true);
     });
     return () => {
@@ -169,6 +173,11 @@ export default function WorldMap({
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [ready, spin]);
+
+  // Recolor in place when the theme changes, keeping the view and any pin.
+  useEffect(() => {
+    if (ready && mapRef.current) applyMapTheme(mapRef.current, labels);
+  }, [theme, ready, labels]);
 
   // Sync dashed lines.
   useEffect(() => {
