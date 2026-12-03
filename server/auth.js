@@ -81,7 +81,7 @@ export async function authenticate(db, action, req, res, body) {
     'Enter a password up to 128 characters.',
   );
   if (action !== 'login')
-    requireInput(password.length >= 15, 'Use a password of at least 15 characters.');
+    requireInput(password.length >= 8, 'Use a password of at least 8 characters.');
   await throttle(db, action + '/' + username.toLowerCase(), 12);
 
   if (action === 'register') {
