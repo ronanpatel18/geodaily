@@ -91,13 +91,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('accounts against PostgreSQL', (
     );
     expect(duplicates.map((r) => r.status).sort()).toEqual([200, 409]);
     const a = duplicates.find((r) => r.status === 200);
-    const b = await call('register', { username: 'Bob', password });
+    const b = await call('register', { username: 'Bob', password: '12345678' });
     expect(b.status).toBe(200);
     expect(a.headers.get('set-cookie')).toMatch(/HttpOnly.*Max-Age=/);
     expect(a.headers.get('cache-control')).toContain('no-store');
     expect(a.data.recoveryCode).toMatch(/^([a-f0-9]{5}-){7}[a-f0-9]{5}$/);
     expect((await call('register', { username: '?', password })).status).toBe(400);
-    expect((await call('register', { username: 'Valid', password: 'short' })).status).toBe(400);
+    expect((await call('register', { username: 'Valid', password: '1234567' })).status).toBe(400);
     expect((await call('login', { username: 'Alice', password: 'wrong' })).status).toBe(401);
     expect((await call('session', null, a.cookie)).data).toEqual({ user: a.data.user });
     expect((await call('login', { username: 'ALICE', password })).data).toEqual({
@@ -215,9 +215,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('accounts against PostgreSQL', (
     const a = await call('register', { username: 'RecoverMe', password });
     const reset = {
       username: 'RecoverMe',
-      password: 'a different test phrase',
+      password: 'abcdefgh',
       recoveryCode: a.data.recoveryCode,
     };
+    expect((await call('recover', { ...reset, password: 'abcdefg' })).status).toBe(400);
     expect((await call('recover', { ...reset, username: 'Bob' })).status).toBe(401);
     const result = await Promise.all([call('recover', reset), call('recover', reset)]);
     expect(result.map((r) => r.status).sort()).toEqual([200, 401]);

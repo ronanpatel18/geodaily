@@ -82,12 +82,12 @@ export default function AccountScreen({ onNavigate }) {
                       name="password"
                       type="password"
                       required
-                      minLength={mode === 'login' ? 1 : 15}
+                      minLength={mode === 'login' ? 1 : 8}
                       maxLength="128"
                       autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                     />
                   </label>
-                  {mode !== 'login' && <small>Use at least 15 characters.</small>}
+                  {mode !== 'login' && <small>Use at least 8 characters.</small>}
                   {mode === 'register' && (
                     <p>
                       You’ll see your one-time recovery code only once, after registration. Save it
