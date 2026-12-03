@@ -1,4 +1,5 @@
 import Toggle from '../common/Toggle';
+import ThemeSelect from '../common/ThemeSelect';
 import { useApp } from '../../context/AppContext';
 
 export default function SettingsCard() {
@@ -9,6 +10,13 @@ export default function SettingsCard() {
   return (
     <section className="card">
       <h3>⚙ Settings</h3>
+      <div className="setting-row">
+        <div>
+          <div className="setting-row__title">Theme</div>
+          <div className="muted small">Dark, light, or match your device</div>
+        </div>
+        <ThemeSelect />
+      </div>
       <div className="setting-row">
         <div>
           <div className="setting-row__title">Relaxed Mode (No Timers)</div>
