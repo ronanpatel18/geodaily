@@ -46,9 +46,14 @@ function updateMarkerEl(btn, m) {
  *   onPick:  ({lat, lng}) => void — called when the globe is clicked
  *   fit:     true to frame all markers (padding applied) whenever the marker set changes
  *   interactive: false renders a static, non-interactive globe (used for the home preview)
+ *   spin:    degrees of longitude per second to auto-rotate (0 = off; ignored for reduced motion)
+ *   labels / attribution: false hides place labels / the built-in attribution control
  */
+const zoomForHeight = (h) => Math.max(0, Math.log2((0.9 * (h || 300)) / 163));
+
 export default function WorldMap({
-  markers = [], lines = [], onPick, fit = false, interactive = true, controls = true, className = '', children,
+  markers = [], lines = [], onPick, fit = false, interactive = true, controls = true,
+  spin = 0, labels = true, attribution = true, className = '', children,
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -60,18 +65,17 @@ export default function WorldMap({
   // Create / destroy the map once.
   useEffect(() => {
     // Globe diameter ≈ 163 * 2^zoom px; frame it at ~90% of the container height.
-    const h = containerRef.current.clientHeight || 300;
     const map = new MapLibreMap({
       container: containerRef.current,
       style: STYLE_URL,
       center: [10, 20],
-      zoom: Math.max(0, Math.log2((0.9 * h) / 163)),
+      zoom: zoomForHeight(containerRef.current.clientHeight),
       minZoom: 0,
       maxZoom: 12,
       interactive,
       dragRotate: false,
       pitchWithRotate: false,
-      attributionControl: { compact: true },
+      attributionControl: attribution ? { compact: true } : false,
     });
     mapRef.current = map;
     if (interactive) {
@@ -94,7 +98,9 @@ export default function WorldMap({
           map.setPaintProperty(layer.id, 'fill-color', id.includes('water') ? mapColor('--map-water') : id.includes('park') || id.includes('landcover') ? mapColor('--map-park') : mapColor('--map-land'));
         }
         if (layer.type === 'line') map.setPaintProperty(layer.id, 'line-color', id.includes('boundary') ? mapColor('--map-boundary') : mapColor('--map-road'));
-        if (layer.type === 'symbol' && layer.layout?.['text-field']) {
+        if (layer.type === 'symbol' && !labels) {
+          map.setLayoutProperty(layer.id, 'visibility', 'none');
+        } else if (layer.type === 'symbol' && layer.layout?.['text-field']) {
           map.setPaintProperty(layer.id, 'text-color', mapColor('--map-text'));
           map.setPaintProperty(layer.id, 'text-halo-color', mapColor('--map-halo'));
         }
@@ -121,6 +127,34 @@ export default function WorldMap({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [interactive]);
+
+  // Static previews: keep the whole globe framed when the container resizes.
+  useEffect(() => {
+    const map = mapRef.current;
+    const el = containerRef.current;
+    if (interactive || !map || !el) return;
+    const ro = new ResizeObserver(() => { map.resize(); map.setZoom(zoomForHeight(el.clientHeight)); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [interactive]);
+
+  // Auto-rotate (eastward drift) for decorative globes.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !spin) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(now - last, 100) / 1000; // clamp so a background tab doesn't jump
+      last = now;
+      const c = map.getCenter();
+      map.setCenter([((c.lng - spin * dt + 540) % 360) - 180, c.lat]);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [ready, spin]);
 
   // Sync dashed lines.
   useEffect(() => {
