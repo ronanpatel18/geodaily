@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { loadStats, resetStats, saveStats } from '../lib/stats';
+import { applyTheme, LIGHT_QUERY, resolveTheme } from '../lib/theme';
 
 const SETTINGS_KEY = 'geodaily.settings.v1';
 const AppContext = createContext(null);
@@ -7,16 +8,27 @@ const AppContext = createContext(null);
 function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    if (raw) return { relaxed: false, units: 'km', ...JSON.parse(raw) };
+    if (raw) return { relaxed: false, units: 'km', theme: 'dark', ...JSON.parse(raw) };
   } catch {
     /* ignore */
   }
-  return { relaxed: false, units: 'km' };
+  return { relaxed: false, units: 'km', theme: 'dark' };
 }
 
 export function AppProvider({ children }) {
   const [settings, setSettings] = useState(loadSettings);
   const [stats, setStats] = useState(loadStats);
+  const [prefersLight, setPrefersLight] = useState(() => window.matchMedia(LIGHT_QUERY).matches);
+  const theme = resolveTheme(settings.theme, prefersLight);
+
+  useEffect(() => {
+    const query = window.matchMedia(LIGHT_QUERY);
+    const onChange = (e) => setPrefersLight(e.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+  // Layout effect: the tokens must be in place before the maps' effects read them.
+  useLayoutEffect(() => applyTheme(theme), [theme]);
 
   useEffect(() => {
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* ignore */ }
@@ -28,8 +40,8 @@ export function AppProvider({ children }) {
   const reset = useCallback(() => setStats(resetStats()), []);
 
   const value = useMemo(
-    () => ({ settings, updateSetting, stats, addGame, reset }),
-    [settings, updateSetting, stats, addGame, reset],
+    () => ({ settings, theme, updateSetting, stats, addGame, reset }),
+    [settings, theme, updateSetting, stats, addGame, reset],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
