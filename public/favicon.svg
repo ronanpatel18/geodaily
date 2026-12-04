@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#0d111c"/>
+  <!-- five segments: one for each daily round -->
+  <circle cx="32" cy="32" r="22" fill="none" stroke="#4f8cff" stroke-width="7"
+          stroke-dasharray="21 6.646" transform="rotate(-87 32 32)"/>
+  <!-- the guess pin -->
+  <path d="M32 45C27 38.500 23 34 23 28.500a9 9 0 0 1 18 0C41 34 37 38.500 32 45Z" fill="#f59e0b"/>
+  <circle cx="32" cy="28.500" r="3.500" fill="#0d111c"/>
+</svg>
