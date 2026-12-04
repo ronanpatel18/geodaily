@@ -1,8 +1,17 @@
 import pg from 'pg';
 
+// Distinguishes "this deployment was never given a database" from a live database failure,
+// so logs point at the deployment settings instead of PostgreSQL.
+export class MissingDatabaseConfig extends Error {
+  constructor() {
+    super('DATABASE_URL is not set for this environment');
+    this.code = 'missing_database_url';
+  }
+}
+
 let pool;
 export function database() {
-  if (!process.env.DATABASE_URL) throw new Error('Missing database configuration');
+  if (!process.env.DATABASE_URL) throw new MissingDatabaseConfig();
   if (!pool) {
     pool = new pg.Pool({
       connectionString: process.env.DATABASE_URL,

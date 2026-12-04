@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --open",
-    "build": "vite build && node scripts/prepare-preview.ts",
+    "build": "node scripts/check-env.mjs && vite build && node scripts/prepare-preview.ts",
     "preview": "vite preview",
     "schedule": "node scripts/schedule.mjs",
     "test": "vitest run",
