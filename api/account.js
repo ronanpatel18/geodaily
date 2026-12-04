@@ -1,4 +1,4 @@
-import { database } from '../server/db.js';
+import { database, MissingDatabaseConfig } from '../server/db.js';
 import { authenticate, identity } from '../server/auth.js';
 import { daily } from '../server/daily.js';
 import { RequestError, requireInput } from '../server/errors.js';
@@ -88,7 +88,12 @@ export default async function handler(req, res) {
     }
     res.end(JSON.stringify(data));
   } catch (error) {
-    if (!(error instanceof RequestError)) {
+    if (error instanceof MissingDatabaseConfig) {
+      // Configuration problem, not an outage: name the fix in the logs. Clients still get the generic 503.
+      console.error(
+        'GeoDaily account service error missing_database_url: set DATABASE_URL for this Vercel environment and redeploy',
+      );
+    } else if (!(error instanceof RequestError)) {
       // Database error messages can contain submitted data or connection details.
       const code = /^[0-9A-Z]{5}$/.test(error?.code) ? error.code : 'unavailable';
       console.error('GeoDaily account service error', code);

@@ -55,6 +55,27 @@ Official configuration reference: https://vercel.com/docs/project-configuration
 4. Run `npm run dev` to serve both Vite and the local account API. Deploy the repository, including the root `api/` directory, through the existing Vercel project. A static-only server such as `npm run preview` can preview the frontend. Full account testing needs the local development server or a Vercel preview with its database configured.
 5. In the preview, register a test user, save the recovery code, complete a daily, reopen its history in another signed-in browser, and test a recovery. Promote after those checks. Both the registration response and password manager entry deserve care: never log request bodies, cookies, recovery codes, or database connection strings.
 
+### Accounts return 503
+
+If `/api/account?action=session` returns 503 even when signed out, the function failed before
+querying PostgreSQL. The usual cause is that `DATABASE_URL` is missing from that deployment.
+Vercel's function logs show `missing_database_url` for this case. A plain `unavailable` or a
+five-character SQLSTATE code means the database was reached or attempted and failed.
+
+1. In the GeoDaily Vercel project, connect a PostgreSQL database if one hasn't been provisioned.
+2. In **Settings → Environment Variables**, set `DATABASE_URL` to the database's **pooled**
+   connection string and select **Production**. Keep the value private.
+3. From the repo, with `DATABASE_URL` pointing at that same database (for example in
+   `.env.local`), run `npm run db:migrate`. It prints `Account schema ready.`
+4. Redeploy Production so the running function picks up the variable. Environment
+   variable changes don't apply to existing deployments.
+5. Check that `/api/account?action=session` returns `{"user":null}` when signed out. Then
+   register a test account to confirm the tables exist.
+
+`npm run build` runs `scripts/check-env.mjs` first. On Vercel, a **Production** build without
+`DATABASE_URL` fails with these instructions, and the previous deployment stays live.
+Preview builds only warn, and local builds aren't affected.
+
 ### Account data and testing
 
 SQL lives in `db/001_accounts.sql`. The database holds users, hashed passwords, consumed-or-available recovery digests, expiring sessions, authentication rate limits, and one daily attempt per account and game date. Completing a daily stores its server-calculated result. Account and guest progress use separate browser storage keys. Daily history is shared across devices. Practice, local statistics, and unfinished progress are device-specific.
