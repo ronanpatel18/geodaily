@@ -1,12 +1,13 @@
-AI Usage:
+AI Usage: 80%
 Claude - Opus 5.5, Sonnet 5.5
-75%
-
+ChatGPT - Codex using 6.2 Astra
 
 We utilized AI to do the following: 
 
 - Feedback during the planning phase
 - Creating the initial build / file structure of the project
-- Code generation 
 - Code review (finding potential bugs) 
 - UI resedign 
+- Code implementation
+- Code debugging & error troubleshooting
+- Deploy troubleshooting
